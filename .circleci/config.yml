@@ -1,0 +1,58 @@
+# .circleci/config.yml
+# Лабораторная работа №4 — автоматизация доставки проекта в CircleCI.
+# Задание 1: сборка и тестирование приложения (pytest).
+# Задание 2: проверка форматирования (black --check), параллельный workflow
+#            и кэширование зависимостей pip.
+
+version: 2.1
+
+# Переиспользуемая команда: установка зависимостей с кэшированием pip.
+commands:
+  install-deps:
+    description: "Установка зависимостей Python с восстановлением кэша pip"
+    steps:
+      - restore_cache:
+          keys:
+            - v1-pip-{{ checksum "requirements.txt" }}
+            # fallback-ключ, если точного совпадения нет
+            - v1-pip-
+      - run:
+          name: Install dependencies
+          command: pip install -r requirements.txt
+      - save_cache:
+          key: v1-pip-{{ checksum "requirements.txt" }}
+          paths:
+            - ~/.cache/pip
+
+jobs:
+  # Задание 1 — запуск тестов.
+  test:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Run tests
+          command: pytest
+      - store_test_results:
+          path: test-results
+
+  # Задание 2 — проверка стиля кода.
+  lint:
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Check code formatting (black)
+          command: black --check .
+
+workflows:
+  version: 2
+  build-and-test:
+    jobs:
+      # test и lint не зависят друг от друга — выполняются параллельно.
+      - test
+      - lint
