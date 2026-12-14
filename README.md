@@ -13,6 +13,7 @@
 | `pytest.ini` | Настройки pytest, генерация JUnit-отчёта |
 | `pyproject.toml` | Настройки форматтера black |
 | `.circleci/config.yml` | Конфигурация пайплайна CircleCI |
+| `.github/workflows/ci.yml` | Та же настройка на GitHub Actions |
 
 ## Что делает пайплайн
 
@@ -25,6 +26,14 @@ Workflow `build-and-test` состоит из двух параллельных 
 
 Зависимости pip кэшируются (`restore_cache` / `save_cache`) по контрольной
 сумме `requirements.txt`, что ускоряет повторные сборки.
+
+## Аналог на GitHub Actions
+
+Та же схема (тесты + линтер параллельно, с кэшем pip) описана в
+`.github/workflows/ci.yml`. GitHub Actions не требует отдельной регистрации:
+workflow запускается автоматически при push в `main` и при pull request.
+Результаты видны во вкладке **Actions** репозитория, кэш pip управляется
+параметром `cache: "pip"` в `actions/setup-python`.
 
 ## Локальный запуск
 
